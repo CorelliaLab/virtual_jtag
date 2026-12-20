@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Virtual JTAG · CorelliaLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b131b;color:#f2f5f8;font:16px/1.55 system-ui,sans-serif}
+main{max-width:1060px;margin:auto;padding:24px 5%}header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #32414f;padding-bottom:20px}header b{color:#70edbd;letter-spacing:1px}
+a{color:#aaeddb}h1{font-size:clamp(34px,6vw,56px);margin:26px 0 0;letter-spacing:-2px}p{color:#b4c6d7;margin:4px 0 20px}
+h2{font-size:19px;margin:0}section{background:#14232f;border:1px solid #314454;border-radius:16px;padding:clamp(14px,3vw,25px);margin:18px 0}
+.controls,.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+label,small{display:block;font:12px monospace;text-transform:uppercase;letter-spacing:1px;color:#abc0d0;min-width:0}
+select,button{display:block;width:100%;margin-top:8px;background:#1a3041;border:1px solid #41576a;border-radius:7px;color:white;font:16px system-ui;padding:11px;cursor:pointer}
+button{background:#70edbd;color:#062b25;font-weight:650;width:auto;padding:11px 18px;margin:0;border:0}
+button:hover{background:#afffde}button.alt{background:transparent;color:#bdeedf;border:1px solid #4c6e78}
+.metrics{border-block:1px solid #344758;padding:18px 0;margin:18px 0}strong{font:600 24px monospace}
+#status{color:#70edbd;font:bold 15px monospace}#status.bad{color:#ffae85}
+#plot{overflow-x:auto}svg{width:100%;min-width:530px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.6 monospace;color:#b1daff}
+input{width:100%;accent-color:#70edbd}summary{cursor:pointer}footer{color:#9eb3c4;font-size:14px;padding-bottom:20px}
+@media(max-width:740px){.controls,.metrics{grid-template-columns:1fr 1fr}.controls label:first-child{grid-column:1/-1}strong{font-size:21px}}
+</style></head><body><main>
+<header><b>◈ CORELLIALAB</b><a href="https://github.com/CorelliaLab/virtual_jtag">Source on GitHub ↗</a></header>
+<h1>Virtual JTAG</h1>
+<p>Run a boundary scan in your browser. Break a connection, then inspect what the chain captures.</p>
+<div class="controls">
+<label>Fixture<select id="board"><option value="atlas">Atlas · W5500</option><option value="orbit144">Orbit · 144</option><option value="orbit256">Orbit · 256</option></select></label>
+<label>Fault<select id="mode"><option value="">None</option><option value="open">Open pad</option><option value="low">Stuck low</option><option value="high">Stuck high</option><option value="bridge">Bridge nets</option></select></label>
+<label>Target<select id="first"></select></label><label>Bridge to<select id="second"></select></label>
+</div>
+<section aria-live="polite"><div class="row"><h2 id="title"></h2><span id="status"></span></div>
+<div class="metrics" id="metrics"></div><p id="info"></p><div id="plot"></div>
+<div class="row"><button id="demo">Try an open MISO</button><button class="alt" id="reset">Clear fault</button><button class="alt" id="save">Export JSON ↓</button></div></section>
+<section id="inspector"><div class="row"><h2>Scan inspector</h2><small id="position"></small></div>
+<input type="range" id="scan" aria-label="Scan number" min="1" value="1"><pre id="detail"></pre>
+<details><summary>How to read this scan</summary><p>TDI carries the shifted input. TDO shows what came out. The mask marks the bits compared against the expected value. A capture samples the previous drive before the new bits take effect.</p></details></section>
+<footer>Digital simulation with synthetic TAPs. Atlas models a single SPI register read. Orbit uses virtual fixtures on both ends of each path. A pass applies only to this test. No hardware is connected.</footer>
+<noscript>Enable JavaScript to run the emulator.</noscript>
+</main>
+<script src="web/fixtures.js"></script><script src="web/engine.js"></script><script src="web/ui.js"></script>
+</body></html>

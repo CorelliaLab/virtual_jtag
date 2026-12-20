@@ -2,6 +2,12 @@
 
 A small offline digital boundary-scan simulator for PCB design experiments. Python 3.10+ with the standard library. Run from the directory containing this README. No account, network service, JTAG probe or package download required.
 
+## [Try Virtual JTAG online](https://corellialab.github.io/virtual_jtag/)
+
+Open the site or double-click index.html locally. Select **Try an open MISO** to compare the W5500 output with the disconnected host input. Move the scan slider to examine raw TDI and TDO. **Export JSON** saves the result and scan log.
+
+The browser executes bundled vectors at scan granularity. It models these three fixtures with shared instructions across TAPs and fixed SPI cell positions. Use the Python engine below for individual clock transitions, custom boards and SVF replay. The online demo has no backend or dependencies. After changing fixtures run `python3 web/build.py` and `node web/test.cjs --full` to regenerate inputs and check fault detection against the Python reports. Publish by fast-forwarding gh-pages to the tested main commit.
+
 ## First run
 
 ```sh
@@ -65,15 +71,3 @@ Orbit uses assignments from Orbit144.kicad_pcb and Orbit256.kicad_pcb. Expected 
 - Fault strings use open:REF.PAD, low:NET, high:NET or bridge:NET1:NET2. Colons in identifiers are unsupported. Floating inputs default to zero with optional per-pad pulls. A bridge merges nets. Conflicting drives resolve low and record contention. Stuck values override net levels.
 - Chain.tick consumes one TMS and TDI bit per clock. Capture, shift and update run on the current state before transition. The high-level scans enter and leave Idle. The last TAP shifts out first. Unknown opcodes select bypass. The model has no timing delays or asynchronous reset input.
 - The SVF subset accepts STATE RESET IDLE and explicit SIR/SDR commands with hex TDI, optional TDO and optional MASK on each comparison. Each scan ends in Idle. No sticky fields, padding, frequency or RUNTEST. Replay checks only supplied compares and board errors. Use trusted local inputs.
-
-## Publishing this source
-
-Clone the destination repo, copy the extracted directory contents including .gitignore into the clone, review any existing README before merging, then run the following inside the clone. No credentials are bundled.
-
-```sh
-git status
-git add README.md .gitignore examples reports tests vjtag
-git diff --cached --stat
-git commit -m "Add offline virtual JTAG bench and Atlas and Orbit regressions"
-git push -u origin HEAD
-```
