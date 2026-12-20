@@ -1,0 +1,7 @@
+{
+  "name": "Orbit144 \u00b7 dual fixture",
+  "injected": 719,
+  "detected": 719,
+  "undetected": [],
+  "scope": "one open per pad, stuck 0/1 per net, adjacent sorted net pairs only"
+}

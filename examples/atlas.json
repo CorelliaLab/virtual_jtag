@@ -1,0 +1,87 @@
+{
+  "name": "Atlas \u00b7 SPI port",
+  "test": "version",
+  "pins": {
+    "J3.13": "TDO",
+    "J3.3": "TRST",
+    "J3.5": "TDI",
+    "J3.7": "TMS",
+    "J3.9": "TCK",
+    "U1.15": "ETH_RST",
+    "U1.22": "ETH_INT",
+    "U1.25": "ETH_CS",
+    "U1.26": "SCK",
+    "U1.27": "MISO",
+    "U1.28": "MOSI",
+    "U1.75": "TMS",
+    "U1.79": "TCK",
+    "U1.80": "TDI",
+    "U1.92": "TDO",
+    "U1.93": "TRST",
+    "U2.32": "ETH_CS",
+    "U2.33": "SCK",
+    "U2.34": "MISO",
+    "U2.35": "MOSI",
+    "U2.36": "ETH_INT",
+    "U2.37": "ETH_RST"
+  },
+  "links": [
+    [
+      "J3.3",
+      "U1.93"
+    ],
+    [
+      "J3.5",
+      "U1.80"
+    ],
+    [
+      "J3.7",
+      "U1.75"
+    ],
+    [
+      "J3.9",
+      "U1.79"
+    ],
+    [
+      "J3.13",
+      "U1.92"
+    ]
+  ],
+  "chain": [
+    {
+      "bsdl": "atlas.bsdl",
+      "ports": {
+        "CS": "U1.25",
+        "CLK": "U1.26",
+        "MOSI": "U1.28",
+        "MISO": "U1.27",
+        "RESET_N": "U1.15",
+        "INT_N": "U1.22"
+      }
+    }
+  ],
+  "parts": [
+    {
+      "type": "w5500",
+      "pins": {
+        "cs": "U2.32",
+        "clk": "U2.33",
+        "mosi": "U2.35",
+        "miso": "U2.34",
+        "reset": "U2.37",
+        "int": "U2.36"
+      }
+    }
+  ],
+  "pulls": {
+    "U2.32": 1
+  },
+  "host": {
+    "CS": "U1.25",
+    "CLK": "U1.26",
+    "MOSI": "U1.28",
+    "MISO": "U1.27",
+    "RESET_N": "U1.15",
+    "INT_N": "U1.22"
+  }
+}

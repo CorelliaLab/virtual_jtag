@@ -1,0 +1,12 @@
+{
+  "name": "Atlas \u00b7 SPI port",
+  "injected": 54,
+  "detected": 50,
+  "undetected": [
+    "low:ETH_CS",
+    "high:ETH_INT",
+    "high:ETH_RST",
+    "bridge:ETH_INT:ETH_RST"
+  ],
+  "scope": "one open per pad, stuck 0/1 per net, adjacent sorted net pairs only"
+}

@@ -1,0 +1,52 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Virtual JTAG • CorelliaLab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#10171e;color:#edf4f6;font:15px/1.5 system-ui,sans-serif}main{width:min(100% - 32px,960px);margin:32px auto}header,.row,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid #34414c;padding-bottom:16px}small,label,header{font:12px monospace;letter-spacing:1px;color:#a8becd;text-transform:uppercase}b{color:#66e3bd}h1{font-size:clamp(28px,5vw,42px);letter-spacing:-1.5px;margin:24px 0 16px}h2{font-size:18px;margin:0}section{background:#19242e;border:1px solid #30404c;border-radius:14px;padding:20px;margin:16px 0}select,button{display:block;padding:12px;border-radius:7px;background:#223341;color:white;border:1px solid #405465;font-size:16px;width:100%;margin-top:7px}button{background:#66e3bd;color:#12212b;font-weight:bold;border:none;cursor:pointer;width:auto;padding:13px 24px}.tools{align-items:end}.tools label{flex:1;min-width:180px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}strong{font:600 23px monospace;display:block}p,summary{color:#b5c8d6}#status{padding:4px 12px;border-radius:5px;color:#11202a;background:#66e3bd;font-weight:bold}#status.bad{background:#ff977e}#signal{display:block;width:100%;margin:12px 0}pre{overflow:auto;font-size:13px}progress{width:100%;accent-color:#66e3bd}#detail{overflow-wrap:anywhere}summary{cursor:pointer}@media(max-width:600px){.grid{grid-template-columns:1fr 1fr}section{padding:14px}button{width:100%}main{margin:18px auto}header{font-size:10px}}
+</style>
+<main><header><b>◈ CorelliaLab / Virtual JTAG</b><span id=mode></span></header>
+<h1>Boundary scan bench</h1>
+<div class=tools><label>Board<select id=board><option value=atlas>Atlas · STM32 / W5500</option><option value=orbit144>Orbit · 144 paths</option><option value=orbit256>Orbit · 256 paths</option></select></label>
+<label>Condition<select id=fault></select></label><button id=run>Run test ↗</button></div>
+<section><div class=row><h2 id=name></h2><span id=status></span></div>
+<div class=grid id=stats></div><p id=detail></p>
+<div id=plot></div><details><summary>Inspect JSON result</summary><pre id=raw></pre></details></section>
+<section id=coverage><div class=row><h2>Atlas fault campaign</h2><b id=score></b></div><progress id=bar></progress><p id=miss></p><small>Pad opens · stuck nets · adjacent pairs in sorted net order</small></section>
+<p>Synthetic scan cells and ID codes. Results describe the modeled connections only. Orbit uses virtual fixtures at both ends of each path.</p></main>
+<script>
+const db=/*PAYLOAD*/null, $=id=>document.getElementById(id),cov=db.coverage;
+$('mode').textContent=db.static?'Saved results · offline':'Local simulator';
+if(db.static)$('run').textContent='View result';
+$('score').textContent=cov.detected+' / '+cov.injected+' detected';
+$('bar').max=cov.injected;$('bar').value=cov.detected;
+$('miss').textContent='Undetected — '+cov.undetected.join(' · ');
+let token=0;
+async function render(){
+ const b=$('board').value,f=$('fault').value,t=++token;
+ $('status').textContent='Loading';
+ try{
+ const r=db.cases[b][f]||await(await fetch('/run?'+new URLSearchParams({board:b,case:f}))).json();
+ if(t!==token)return;
+ $('coverage').hidden=b!=='atlas';
+ $('name').textContent=r.name;
+ $('status').textContent=r.skipped?'BLOCKED':r.passed?(r.fault?'MISSED':'PASS'):'DETECTED';
+ $('status').className=r.passed&&!r.fault?'':'bad';
+ $('stats').replaceChildren();
+ for(const [key,val] of Object.entries({'TCK cycles':r.clocks,Scans:r.scans,'Modeled nets':r.nets,...(b==='atlas'?{VERSIONR:r.version||'—'}:{'Failed paths':r.failed_paths})})){
+ const d=document.createElement('div'),s=document.createElement('small'),v=document.createElement('strong');
+ s.textContent=key;v.textContent=val;d.append(s,v);$('stats').append(d)}
+ $('detail').textContent=r.errors.join(' · ')||(r.fault?'The injected fault escaped this test.':r.version?'Captured the expected version byte through EXTEST.':'All paths matched across '+r.patterns+' drive patterns.');
+ $('plot').replaceChildren();
+ if(r.trace?.length){
+ let svg='<svg id="signal" viewBox="0 0 720 136" xmlns="http://www.w3.org/2000/svg" font-family="monospace" font-size="17" fill="#b5c8d6">';
+ for(let i=0;i<4;i++)svg+='<rect x="'+(78+i*160)+'" y="28" width="158" height="102" fill="'+(i===3?'#20443f':'#20303d')+'"/><text x="'+(84+i*160)+'" y="20">'+['Addr H','Addr L','Control','Reply'][i]+'</text>';
+ for(let j=1;j<=2;j++){
+ let y=74+(j-1)*47,path='M78 '+y;
+ for(let [i,a,c] of r.trace.slice(0,32))path+=' V'+(y-27*(j===1?a:c))+' h20';
+ svg+='<text x="3" y="'+(y-6)+'">'+(j===1?'MOSI':'MISO')+'</text><path d="'+path+'" fill="none" stroke="'+(j===1?'#8cc9ff':'#66e3bd')+'" stroke-width="3"/>'}
+ $('plot').innerHTML='<small>Peripheral pins · rising SCK samples</small>'+svg+'</svg>'}
+ $('raw').textContent=JSON.stringify(r,null,2)
+ }catch(e){$('status').textContent='Error';$('detail').textContent=String(e)}
+}
+function change(){$('fault').replaceChildren(...Object.keys(db.cases[$('board').value]).map(x=>new Option(x,x)));render()}
+$('board').onchange=change;$('fault').onchange=render;$('run').onclick=render;change();
+</script></html>

@@ -1,0 +1,13 @@
+-- Synthetic six-cell fixture for the Atlas SPI port. Simulation only.
+entity AtlasFixture is
+attribute INSTRUCTION_LENGTH of AtlasFixture : entity is 4;
+attribute INSTRUCTION_OPCODE of AtlasFixture : entity is
+  "EXTEST (0000), SAMPLE (0010), PRELOAD (0010)," &
+  "IDCODE (0001), BYPASS (1111)";
+attribute IDCODE_REGISTER of AtlasFixture : entity is "00010010001101000101011001111001";
+attribute BOUNDARY_LENGTH of AtlasFixture : entity is 6;
+attribute BOUNDARY_REGISTER of AtlasFixture : entity is
+  "0 (BC_1, CS, output2, 1), 1 (BC_1, CLK, output2, 0)," &
+  "2 (BC_1, MOSI, output2, 0), 3 (BC_1, MISO, input, X)," &
+  "4 (BC_1, RESET_N, output2, 1), 5 (BC_1, INT_N, input, X)";
+end AtlasFixture;
